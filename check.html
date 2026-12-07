@@ -313,7 +313,7 @@
   <input id="qhost" type="text" inputmode="url" placeholder="e.g. yourbank.co.in" aria-label="Website address" required>
   <button class="btn btn-primary" type="submit" id="qbtn">Check now →</button>
 </form>
-<p class="qhint">Works with a domain name such as <b>example.com</b>. Please check websites of your own organisation.</p>
+<p class="qhint"><b id="qleft" style="color:var(--saffron-deep)"></b> · Works with a domain name such as <b>example.com</b>. Please check websites of your own organisation.</p>
 
 <div id="qout" aria-live="polite"></div>
 
@@ -446,17 +446,33 @@ function parseCert(pem){
       <div class="qfoot">Indicative public check only — not an audit or certification. <a href="index.html?check=${encodeURIComponent(host)}#contact">Ask the team for the full check →</a></div></div>`;
     $('qcta').href = `index.html?check=${encodeURIComponent(host)}#contact`;
   }
+  // Free-use limit: a few checks per visitor (kept in this browser only)
+  const FREE = 3, WINDOW = 30*24*3600*1000, KEY = 'trn_qcheck';
+  function used(){ try { return (JSON.parse(localStorage.getItem(KEY))||[]).filter(x => Date.now()-x.t < WINDOW); } catch(e){ return []; } }
+  function remember(host){ try { const u = used(); if(!u.some(x => x.h === host)){ u.push({h:host, t:Date.now()}); } localStorage.setItem(KEY, JSON.stringify(u)); } catch(e){} }
+  function left(){ return Math.max(0, FREE - used().length); }
+  function showLeft(){ const n = left(); $('qleft').textContent = n ? `Free checks left: ${n} of ${FREE}` : 'You have used your free checks'; }
+  function limitCard(){
+    $('qout').innerHTML = `<div class="qcard"><div class="qhead">You have used your ${FREE} free checks</div>
+      <p class="qn" style="margin:10px 0 14px">The free check is meant for a few websites. To check more websites, or to get the full assessment
+      (key exchange, TLS settings, all your sites and internal systems), please contact our team.</p>
+      <a class="btn btn-primary" href="index.html#contact">Contact the team →</a></div>`;
+  }
   let busy = false;
   $('qform').addEventListener('submit', async e => {
     e.preventDefault(); if(busy) return;
     const host = cleanHost($('qhost').value);
     if(!host){ $('qout').innerHTML = '<p class="qerr">Please enter a valid domain name, for example <b>example.com</b>.</p>'; return; }
+    if(!used().some(x => x.h === host) && left() === 0){ limitCard(); showLeft(); return; }
     busy = true; $('qbtn').disabled = true; $('qbtn').textContent = 'Checking…';
     $('qout').innerHTML = '<div class="qcard"><div class="qsum">Checking ' + esc(host) + ' … this can take up to 20 seconds.</div></div>';
     const items = await Promise.all([checkHttps(host), checkCert(host), checkDnssec(host), checkCaa(host)]);
+    remember(host);
     render(host, [...items, KEX]);
+    showLeft();
     busy = false; $('qbtn').disabled = false; $('qbtn').textContent = 'Check now →';
   });
+  showLeft();
   const pre = new URLSearchParams(location.search).get('site'); if(pre){ $('qhost').value = pre; }
 })();
 
