@@ -301,6 +301,7 @@
     <a href="#deadlines">Deadlines</a>
     <a href="#safety">Data safety</a>
     <a href="#faq">FAQ</a>
+    <a href="check.html">Free check</a>
     <a href="insights/india-quantum-safe-roadmap-banks.html">Insights</a>
   </nav>
   <a href="#contact" class="nav-cta">Book a free pilot</a>
@@ -330,6 +331,7 @@
 <div class="trusted"><div class="wrap">
   <p class="label">Built on open standards and national roadmaps</p>
   <div class="std-row"><span class="std">NIST FIPS 203 · ML-KEM</span><span class="std">NIST FIPS 204 · ML-DSA</span><span class="std">NIST FIPS 205 · SLH-DSA</span><span class="std">CycloneDX 1.6 CBOM</span><span class="std">India DST quantum-safe roadmap</span><span class="std">EU PQC roadmap</span></div>
+<div class="wrap" style="margin-top:22px;text-align:center"><a href="check.html" style="display:inline-flex;gap:10px;align-items:center;padding:10px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500"><span style="background:var(--saffron);color:#fff;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700">FREE</span>Check your website’s quantum readiness in seconds →</a></div>
 </div></div>
 
 <!-- HOW IT WORKS -->
@@ -350,7 +352,7 @@
     <div class="pcard reveal"><span class="tag">Assessment</span><h3>PQReady scanner</h3><p>The inventory, risk report, fix plan and progress reports described above. Runs on your machine, offline.</p></div>
     <div class="pcard reveal"><span class="tag">Gateway</span><h3>PQ-Shield <span class="soon">In development</span></h3><p>Adds hybrid post-quantum encryption in front of net banking, APIs and older applications — without changing the applications themselves.</p></div>
     <div class="pcard reveal"><span class="tag">Developers</span><h3>PQ-Vault SDK <span class="soon">Planned</span></h3><p>Simple encrypt, decrypt and sign functions for your developers, using AES-256, ML-KEM and ML-DSA underneath.</p></div>
-    <div class="pcard reveal"><span class="tag">Free tool</span><h3>Website quantum check <span class="soon">Coming soon</span></h3><p>Enter a website address and get an instant grade for its TLS, certificate and key exchange — public information only.</p></div>
+    <div class="pcard reveal"><span class="tag">Free tool</span><h3>Website quantum check <span class="soon" style="border-color:#1D6B3A;color:#1D6B3A">Free</span></h3><p>Enter a website address and see the basics in seconds — HTTPS, certificate key, DNSSEC and CAA. Public information only.</p><p style="margin-top:10px"><a href="check.html" style="color:var(--saffron-deep);font-weight:600">Try it now →</a></p></div>
     <div class="pcard reveal"><span class="tag">Service</span><h3>Migration support</h3><p>Our team works with your IT, HSM vendors and auditors to carry out the plan — from the first pilot to signed-off migration.</p></div>
     <div class="pcard reveal"><span class="tag">Learning</span><h3>Training for IT teams</h3><p>Practical sessions on post-quantum cryptography, hybrid deployment and crypto-agility for security and development teams.</p></div>
   </div>
@@ -568,6 +570,10 @@
       }
     });
   })();
+
+  // Prefill the contact form when coming from the website check
+  (function(){var s=new URLSearchParams(location.search).get('check');var m=document.querySelector('#proposalForm textarea[name=message]');
+    if(s&&m&&/^[a-z0-9.-]{3,253}$/i.test(s)&&!m.value){m.value='Full quantum check for '+s;}})();
 </script>
 </body>
 </html>
