@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HwYPJ0z9zqWqfnhTwmJFtDcg5R6q43ZUyaLmyuR84mM=' 'sha256-kyD0Fv4A8BT1sGqwcJcj+ur3PfTQTNxtMXbj98e2Iso='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-HwYPJ0z9zqWqfnhTwmJFtDcg5R6q43ZUyaLmyuR84mM=' 'sha256-XsHjis1Tl9nSHwoWOtA5BaTLJoEd2jOuXDUx6HpQH4I='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free website quantum check — Trinetra</title>
@@ -456,14 +456,14 @@ function parseCert(pem){
     $('qcta').href = `index.html?check=${encodeURIComponent(host)}#contact`;
   }
   // Free-use limit: a few checks per visitor (kept in this browser only)
-  const FREE = 3, WINDOW = 30*24*3600*1000, KEY = 'trn_qcheck';
+  const FREE = 1, WINDOW = 30*24*3600*1000, KEY = 'trn_qcheck';
   function used(){ try { return (JSON.parse(localStorage.getItem(KEY))||[]).filter(x => Date.now()-x.t < WINDOW); } catch(e){ return []; } }
   function remember(host){ try { const u = used(); if(!u.some(x => x.h === host)){ u.push({h:host, t:Date.now()}); } localStorage.setItem(KEY, JSON.stringify(u)); } catch(e){} }
   function left(){ return Math.max(0, FREE - used().length); }
-  function showLeft(){ const n = left(); $('qleft').textContent = n ? `Free checks left: ${n} of ${FREE}` : 'You have used your free checks'; }
+  function showLeft(){ const n = left(); $('qleft').textContent = n ? '1 free check available' : 'You have used your free check'; }
   function limitCard(){
-    $('qout').innerHTML = `<div class="qcard"><div class="qhead">You have used your ${FREE} free checks</div>
-      <p class="qn" style="margin:10px 0 14px">The free check is meant for a few websites. To check more websites, or to get the full assessment
+    $('qout').innerHTML = `<div class="qcard"><div class="qhead">You have used your free check</div>
+      <p class="qn" style="margin:10px 0 14px">The free check covers one website. To check more websites, or to get the full assessment
       (key exchange, TLS settings, all your sites and internal systems), please contact our team.</p>
       <a class="btn btn-primary" href="index.html#contact">Contact the team →</a></div>`;
   }
