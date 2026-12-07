@@ -268,6 +268,10 @@
   .pform select{font-family:"IBM Plex Sans",sans-serif;font-size:.95rem;font-weight:400;color:var(--ink);background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:11px 12px;width:100%}
   .pform .opt{font-weight:400;color:var(--muted-2)}
   .pbtn{border:0;cursor:pointer;font-family:inherit}
+  .pform .consent{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;font-weight:400;font-size:.82rem;color:var(--muted);line-height:1.5}
+  .pform .consent input{width:auto;margin-top:3px}
+  .pform .consent span{display:inline}
+  .pform .consent a{display:inline;color:var(--saffron-deep);font-weight:600}
   .pform .privacy{font-family:"IBM Plex Sans",sans-serif;font-size:.78rem;color:var(--muted);margin:0}
 </style>
 </head>
@@ -297,6 +301,7 @@
     <a href="#deadlines">Deadlines</a>
     <a href="#safety">Data safety</a>
     <a href="#faq">FAQ</a>
+    <a href="insights/india-quantum-safe-roadmap-banks.html">Insights</a>
   </nav>
   <a href="#contact" class="nav-cta">Book a free pilot</a>
 </div></header>
@@ -482,8 +487,8 @@
         </div>
         <label>Sector<select name="sector"><option>Bank / NBFC / co-operative bank</option><option>Fintech / payments</option><option>Insurance</option><option>Hospital / healthcare</option><option>Energy / telecom / utility</option><option>IT or security services partner</option><option>Other</option></select></label>
         <label>Which system should we check first?<textarea name="message" rows="3" required placeholder="e.g. our net-banking portal and its APIs"></textarea></label>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that Trinetra may use these details to reply to my request, as described in the <a href="privacy.html">privacy notice</a>.</span></label>
         <button type="submit" class="btn btn-primary pbtn">Request a free pilot →</button>
-        <p class="privacy">We use your details only to reply to this request.</p>
         <p class="pstatus" id="pstatus" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -500,7 +505,7 @@
     </svg>
     <b><span style="font-size:.74em;letter-spacing:.03em">SP</span> <span class="tri">tri</span>netra</b>
   </div>
-  <div class="foot-note">Post-quantum readiness · <a href="#contact">Contact us</a> · Based in India</div>
+  <div class="foot-note">Post-quantum readiness · <a href="#contact">Contact us</a> · <a href="insights/india-quantum-safe-roadmap-banks.html">Insights</a> · <a href="privacy.html">Privacy</a> · Based in India</div>
   <div class="foot-note">© <span id="yr">2026</span> Trinetra</div>
 </div></footer>
 
