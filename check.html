@@ -393,21 +393,29 @@ function parseCert(pem){
       return {status:'ok', title:'HTTPS', value:'Answers over HTTPS', note:'The website uses encryption in transit.'}; }
     catch(e){ return {status:'warn', title:'HTTPS', value:'No HTTPS answer', note:'The website did not answer over HTTPS from your browser. It may be down, blocked, or not use HTTPS.'}; }
   }
+  async function crtList(host, current){
+    const q = `https://crt.sh/?q=${encodeURIComponent(host)}&output=json` + (current ? '&exclude=expired&deduplicate=Y' : '');
+    const r = await withTimeout(fetch(q), 20000);
+    if(!r.ok) throw new Error('crt');
+    const wild = '*.' + host.split('.').slice(1).join('.');
+    return (await r.json()).filter(c => String(c.name_value||'').toLowerCase().split('\n').some(n => n === host || n === wild))
+      .sort((a,b) => String(b.not_before||'').localeCompare(String(a.not_before||'')));
+  }
   async function checkCert(host){
     try {
-      const r = await withTimeout(fetch(`https://crt.sh/?q=${encodeURIComponent(host)}&output=json&exclude=expired&deduplicate=Y`), 20000);
-      if(!r.ok) throw new Error('crt');
-      const list = (await r.json()).filter(c => (c.name_value||'').split('\n').some(n => n === host || n === '*.' + host.split('.').slice(1).join('.')));
-      if(!list.length) return {status:'info', title:'Certificate', value:'No current public certificate found', note:'We could not find a valid certificate for this exact name in public logs.'};
-      list.sort((a,b) => (b.not_before||'').localeCompare(a.not_before||''));
+      let list = await crtList(host, true), older = false;
+      if(!list.length){ list = await crtList(host, false); older = true; }
+      if(!list.length) return {status:'info', title:'Certificate', value:'Not found in public certificate logs yet',
+        note:'The website has HTTPS, but public logs have not recorded its certificate yet (they can lag behind for new certificates). The full check reads it directly from the server.'};
       const c = list[0];
       const issuer = ((c.issuer_name||'').match(/O=([^,]+)/)||[])[1] || c.issuer_name || '';
       const until = (c.not_after||'').slice(0,10);
+      const tag = older ? ' (latest in public logs — may differ from the one in use)' : '';
       let k = null;
       try { const pr = await withTimeout(fetch(`https://crt.sh/?d=${c.id}`), 15000); if(pr.ok) k = parseCert(await pr.text()); } catch(e){}
-      if(!k) return {status:'info', title:'Certificate', value:`Issued by ${issuer}, valid until ${until}`, note:'Key type could not be read — included in the full check.'};
+      if(!k) return {status:'info', title:'Certificate', value:`Issued by ${issuer}, valid until ${until}${tag}`, note:'Key type could not be read — included in the full check.'};
       const pq = /^ML-DSA/.test(k.key);
-      return {status: pq ? 'ok' : 'plan', title:'Certificate key', value:`${k.label} · issued by ${issuer} · valid until ${until}`,
+      return {status: pq ? 'ok' : 'plan', title:'Certificate key', value:`${k.label} · issued by ${issuer} · valid until ${until}${tag}`,
         note: pq ? 'Post-quantum certificate key.' :
         'Quantum-vulnerable — but this is normal today: public certificate authorities do not issue post-quantum certificates yet. Plan to replace it when they do, and keep certificates short-lived.'};
     } catch(e){ return {status:'info', title:'Certificate', value:'Public certificate logs did not answer', note:'The log service is sometimes busy. Try again later, or ask the team for the full check.'}; }
